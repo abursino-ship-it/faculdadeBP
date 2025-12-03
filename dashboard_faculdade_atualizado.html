@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Institucional BP</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+
+        /* Custom styles for better aesthetics */
+        :root {
+            --color-primary: #8c4191; /* Dark Blue */
+            --color-secondary: #8c4191; /* Medium Blue */
+            --color-success: #10b981; /* Emerald */
+            --color-warning: #f59e0b; /* Amber */
+            --color-danger: #ef4444; /* Red */
+        }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .kpi-card { transition: all 0.3s ease; }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .nav-button.active { background-color: var(--color-secondary); color: white; }
+        .chart-container { min-height: 250px; background-color: white; padding: 1.5rem; border-radius: 0.75rem; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); }
+        .heatmap-cell { transition: background-color 0.3s; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-6 border-b-4 border-blue-600 pb-2">Faculdade BP</h1>
+
+        <!-- Navigation/Tabs -->
+        <div id="dashboard-nav" class="flex flex-wrap gap-2 mb-8 p-3 bg-white rounded-xl shadow-lg">
+            <button class="nav-button active px-4 py-2 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-100 transition duration-150" data-page="visao-geral">Visão Geral Institucional</button>
+            <button class="nav-button px-4 py-2 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-100 transition duration-150" data-page="gestao-academica">Gestão Acadêmica</button>
+            <button class="nav-button px-4 py-2 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-100 transition duration-150" data-page="corpo-docente">Corpo Docente</button>
+            <button class="nav-button px-4 py-2 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-100 transition duration-150" data-page="qualidade">Qualidade (CPA)</button>
+            <button class="nav-button px-4 py-2 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-100 transition duration-150" data-page="financeiro">Financeiro</button>
+            <button class="nav-button px-4 py-2 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-100 transition duration-150" data-page="infraestrutura">Infraestrutura</button>
+        </div>
+
+        <!-- Dashboard Content Container -->
+        <div id="dashboard-content">
+            <!-- Pages will be dynamically loaded here -->
+        </div>
+
+    </div>
+
+    <script>
+        // Fake Data Setup
+        const FAKE_DATA = {
+            // Page 1 - Visão Geral Institucional
+            overview: {
+                totalStudents: 5850,
+                evasionRate: 8.5, // %
+                captationRate: 25.3, // %
+                averageTicket: 1250,
+                nps: 78,
+                mecConcept: 5, // out of 5
+                enrollmentEvolution: [
+                    { semester: '2025.2', count: 4800 },
+                    { semester: '2024.1', count: 5100 },
+                    { semester: '2024.2', count: 5450 },
+                    { semester: '2025.1', count: 5600 },
+                    { semester: '2025.2', count: 5100 },
+                ],
+                captationChannel: [
+                    { channel: 'Vestibular', count: 450 },
+                    { channel: 'ENEM', count: 700 },
+                    { channel: 'Transferência', count: 150 },
+                    { channel: 'PROUNI', count: 200 },
+                ],
+                studentDistribution: [
+                    { level: 'Graduação', count: 3500, color: 'bg-blue-600' },
+                    { level: 'Pós-graduação', count: 1800, color: 'bg-green-600' },
+                    { level: 'Técnico', count: 300, color: 'bg-yellow-600' },
+                    { level: 'Outros', count: 250, color: 'bg-red-600' },
+                ]
+            },
+            // Page 2 - Gestão Acadêmica
+            academic: {
+                approvalRate: 85.2,
+                rejectionRate: 9.8,
+                averageFrequency: 89.5,
+                averageCompletionTime: 4.8, // years
+                disciplinePerformance: [
+                    { discipline: 'Desafios e Oportunidades em Navegação Oncológica', approval: 75, rejection: 15, lock: 10 },
+                    { discipline: 'Pediatric Advanced Life Support Civil', approval: 88, rejection: 8, lock: 4 },
+                    { discipline: 'Gestão Hospitalar', approval: 82, rejection: 12, lock: 6 },
+                    { discipline: 'Programa Imersão BP', approval: 95, rejection: 3, lock: 2 },
+                    { discipline: 'Psicologia', approval: 91, rejection: 5, lock: 4 },
+                ],
+                courseAverages: [
+                    { course: 'Desafios e Oportunidades em Navegação Oncológica', semester: '2024.1', average: 7.9 },
+                    { course: 'Pediatric Advanced Life Support', semester: '2024.1', average: 8.5 },
+                    { course: 'Gestão Hospitalar', semester: '2024.1', average: 8.2 },
+                    { course: 'Desafios e Oportunidades em Navegação Oncológica', semester: '2025.2', average: 7.5 },
+                    { course: 'Pediatric Advanced Life Support', semester: '2025.2', average: 8.4 },
+                    { course: 'Gestão Hospitalar', semester: '2025.2', average: 8.0 },
+                ],
+            },
+            // Page 3 - Corpo Docente
+            faculty: {
+                mastersPercent: 65,
+                doctorsPercent: 28,
+                totalTaughtHours: 5500, // hours in semester
+                studentFacultyRatio: 22.5, // 22.5 students per faculty member
+                facultyTitration: [
+                    { title: 'Doutores', count: 80, color: 'bg-indigo-600' },
+                    { title: 'Mestres', count: 185, color: 'bg-teal-600' },
+                    { title: 'Especialistas', count: 35, color: 'bg-gray-400' },
+                ],
+                facultyHours: [
+                    { name: 'Prof. Ana Lima', planned: 200, performed: 195, deviation: -5 },
+                    { name: 'Prof. João Silva', planned: 180, performed: 185, deviation: 5 },
+                    { name: 'Prof. Carla Dias', planned: 150, performed: 150, deviation: 0 },
+                ],
+            },
+            // Page 4 - Qualidade (CPA)
+            quality: {
+                infraGrade: 4.2, // CPA
+                teachingGrade: 4.5, // CPA
+                courseConcept: 4, // MEC Average
+                institutionalConcept: 4, // MEC
+                cpaResults: [
+                    { dim: 'Infraestrutura', a: 4.3, b: 4.1, c: 4.2 },
+                    { dim: 'Corpo Docente', a: 4.6, b: 4.5, c: 4.7 },
+                    { dim: 'Organização', a: 3.9, b: 4.0, c: 3.8 },
+                    { dim: 'Ensino', a: 4.5, b: 4.3, c: 4.4 },
+                ],
+                courseIndicators: [
+                    { course: 'Pediatric Advanced Life Support', cc: 5, cpc: 4.5, enade: 4.1 },
+                    { course: 'Desafios e Oportunidades em Navegação Oncológica', cc: 4, cpc: 4.2, enade: 3.9 },
+                    { course: 'Gestão Hospitalar', cc: 4, cpc: 3.8, enade: 4.3 },
+                ],
+            },
+            // Page 5 - Financeiro
+            financial: {
+                totalRevenue: 7.2, // million BRL
+                defaultRate: 7.1, // %
+                discountsAndScholarships: 0.9, // million BRL
+                costPerStudent: 850.00,
+                revenueComposition: [
+                    { item: 'Mensalidades', value: 7.2 },
+                    { item: 'Adimplência', value: -0.5 }, // reduction due to default
+                    { item: 'Cursos Extras', value: 0.3 },
+                    { item: 'Eventos', value: 0.2 },
+                    { item: 'Receita Líquida', value: 7.2 }, // The final value
+                ],
+                discountsByCourse: [
+                    { course: 'Desafios e Oportunidades em Navegação Oncológica', discount: 250000 },
+                    { course: 'Pediatric Advanced Life Support', discount: 350000 },
+                    { course: 'Gestão Hospitalar', discount: 150000 },
+                    { course: 'Pós-Graduação', discount: 150000 },
+                ],
+                defaultEvolution: [
+                    { month: 'Jan', rate: 5.5 },
+                    { month: 'Mar', rate: 6.2 },
+                    { month: 'Mai', rate: 6.8 },
+                    { month: 'Jul', rate: 7.1 },
+                ]
+            },
+            // Page 6 - Infraestrutura
+            infrastructure: {
+                averageRoomOccupancy: 68.5, // %
+                labUsageRate: 92.0, // %
+                maintenanceSLA: 95.5, // %
+                roomSchedule: [
+                    { room: 'Sala A1', start: 8, end: 12, course: 'Gestão de Riscos e Segurança Assistencial' },
+                    { room: 'Sala A2', start: 14, end: 18, course: 'Pediatric Advanced Life Support' },
+                    { room: 'Lab Info', start: 10, end: 16, course: 'TI' },
+                    { room: 'Sala B2', start: 19, end: 22, course: 'Gestão Hospitalar' },
+                ],
+                maintenanceCalls: [
+                    { item: 'Total Chamados Abertos', count: 155 },
+                    { item: 'Chamados Resolvidos (SLA)', count: 148 },
+                    { item: 'Chamados Pendentes', count: 7 },
+                ],
+            }
+        };
+
+        // Utility function to format currency
+        const formatCurrency = (value) => {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+        };
+
+        // Utility function to format percentage
+        const formatPercent = (value) => {
+            return value.toFixed(1).replace('.', ',') + '%';
+        };
+
+        // --- KPI Card Generator (HTML String) ---
+        const renderKpiCard = (title, value, description, colorClass = 'text-gray-900') => `
+            <div class="kpi-card bg-white p-5 rounded-xl shadow-md border-b-4 border-blue-500 flex flex-col justify-between">
+                <p class="text-sm font-semibold text-gray-500">${title}</p>
+                <div class="flex items-end justify-between mt-1">
+                    <p class="text-4xl font-bold ${colorClass}">${value}</p>
+                    <span class="text-xs text-gray-400">${description}</span>
+                </div>
+            </div>
+        `;
+
+        // --- Page Render Functions ---
+
+        // Page 1: Visão Geral Institucional
+        const renderVisaoGeral = (data) => {
+            const totalStudents = data.overview.totalStudents.toLocaleString('pt-BR');
+            const avgTicket = formatCurrency(data.overview.averageTicket);
+
+            // Chart: Enrollment Evolution (Line Chart - Mock)
+            const enrollmentBars = data.overview.enrollmentEvolution.map(item => {
+                const height = (item.count - 4000) / 1850 * 100; // Normalize height based on range
+                return `
+                    <div class="flex flex-col items-center">
+                        <div class="h-40 w-8 bg-blue-100 rounded-t-lg flex items-end">
+                            <div class="w-full bg-blue-500 rounded-t-lg" style="height: ${height}%;"></div>
+                        </div>
+                        <p class="text-xs mt-1 text-gray-600">${item.semester}</p>
+                    </div>
+                `;
+            }).join('');
+
+            // Chart: Captation by Channel (Bar Chart Horizontal - Mock)
+            const totalCaptation = data.overview.captationChannel.reduce((sum, item) => sum + item.count, 0);
+            const captationBars = data.overview.captationChannel.map(item => {
+                const width = (item.count / totalCaptation) * 100;
+                return `
+                    <div class="mb-2">
+                        <p class="text-sm text-gray-700">${item.channel} (${item.count.toLocaleString('pt-BR')})</p>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div class="h-2.5 rounded-full bg-indigo-500" style="width: ${width.toFixed(0)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Chart: Distribution by Level (Donut Chart - Mock)
+            const totalStudentsLevel = data.overview.studentDistribution.reduce((sum, item) => sum + item.count, 0);
+            const levelLegend = data.overview.studentDistribution.map(item => {
+                const percent = (item.count / totalStudentsLevel) * 100;
+                return `
+                    <div class="flex items-center text-sm text-gray-600 mb-1">
+                        <span class="inline-block w-3 h-3 rounded-full mr-2 ${item.color}"></span>
+                        ${item.level} (${percent.toFixed(1)}%)
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Visão Geral Institucional</h2>
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
+                    ${renderKpiCard('Total de Alunos Atuais', totalStudents, 'Base: Matrículas ativas', 'text-blue-600')}
+                    ${renderKpiCard('Evasão (%)', formatPercent(data.overview.evasionRate), 'Meta: < 8.0%', data.overview.evasionRate > 8.0 ? 'text-red-500' : 'text-green-500')}
+                    ${renderKpiCard('Captação (%)', formatPercent(data.overview.captationRate), 'Comparado ao semestre anterior', 'text-green-500')}
+                    ${renderKpiCard('Ticket Médio (R$)', avgTicket, 'Valor médio mensal', 'text-gray-900')}
+                    ${renderKpiCard('NPS', data.overview.nps, 'Zona de Qualidade (>75)', data.overview.nps > 75 ? 'text-green-500' : 'text-orange-500')}
+                    ${renderKpiCard('Conceito MEC (Geral)', data.overview.mecConcept, 'Nota Máxima: 5', 'text-blue-600')}
+                </div>
+
+                <!-- Visuais -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                    <!-- Gráfico de linhas – Evolução de matriculados por semestre -->
+                    <div class="lg:col-span-2 chart-container">
+                        <h3 class="text-lg font-semibold mb-3">Evolução de Matriculados por Semestre</h3>
+                        <div class="flex justify-around items-end h-48 py-2 border-l border-b border-gray-200">
+                            ${enrollmentBars}
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-2">Simulação de Gráfico de Barras/Linhas (contagem)</p>
+                    </div>
+
+                    <!-- Gráfico de rosca – Distribuição de alunos por nível (Mock Donut Chart) -->
+                    <div class="chart-container flex flex-col justify-center items-center">
+                        <h3 class="text-lg font-semibold mb-3">Distribuição de Alunos por Nível</h3>
+                        <div class="w-32 h-32 relative mb-4">
+                            <!-- Placeholder for Donut Chart -->
+                            <div class="absolute inset-0 rounded-full border-8 border-r-green-600 border-b-blue-600 border-l-yellow-600 border-t-red-600 animate-spin-slow"></div>
+                            <div class="absolute inset-4 bg-white rounded-full flex items-center justify-center text-sm font-bold text-gray-700">100%</div>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-4">
+                            ${levelLegend}
+                        </div>
+                    </div>
+
+                    <!-- Gráfico de barras horizontais – Captação por canal -->
+                    <div class="lg:col-span-3 chart-container mt-6">
+                        <h3 class="text-lg font-semibold mb-3">Captação por Canal (Novos Alunos no Semestre)</h3>
+                        <div class="space-y-4">
+                            ${captationBars}
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        // Page 2: Gestão Acadêmica
+        const renderGestaoAcademica = (data) => {
+            // Chart: Approval x Rejection x Lock by Discipline (Stacked Bar - Mock)
+            const totalMax = 100;
+            const disciplineBars = data.academic.disciplinePerformance.map(item => {
+                const apprW = (item.approval / totalMax) * 100;
+                const rejW = (item.rejection / totalMax) * 100;
+                const lockW = (item.lock / totalMax) * 100;
+                return `
+                    <div class="flex items-center mb-2">
+                        <div class="w-1/4 text-sm font-medium text-gray-700 truncate pr-2">${item.discipline}</div>
+                        <div class="w-3/4 bg-gray-200 rounded-lg flex h-6 overflow-hidden">
+                            <div class="h-full bg-green-500 text-xs text-white flex items-center justify-center" style="width: ${apprW.toFixed(1)}%">${item.approval}%</div>
+                            <div class="h-full bg-red-500 text-xs text-white flex items-center justify-center" style="width: ${rejW.toFixed(1)}%">${item.rejection}%</div>
+                            <div class="h-full bg-yellow-500 text-xs text-white flex items-center justify-center" style="width: ${lockW.toFixed(1)}%">${item.lock}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Matrix: Averages by Course/Semester (Mock Table)
+            const averageRows = data.academic.courseAverages.map(item => `
+                <tr class="border-t">
+                    <td class="px-4 py-2 text-sm">${item.course}</td>
+                    <td class="px-4 py-2 text-sm">${item.semester}</td>
+                    <td class="px-4 py-2 text-sm font-semibold">${item.average.toFixed(1)}</td>
+                </tr>
+            `).join('');
+
+            return `
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Gestão Acadêmica</h2>
+
+                <!-- Segmentadores -->
+                <div class="flex flex-wrap gap-4 mb-6 p-4 bg-white rounded-xl shadow-sm">
+                    <select class="p-2 border rounded-lg text-sm">
+                        <option>Curso: Todos</option>
+                        <option>Desafios e Oportunidades em Navegação Oncológica</option>
+                        <option>Pediatric Advanced Life Support</option>
+                        <option>Gestão Hospitalar</option>
+                    </select>
+                    <select class="p-2 border rounded-lg text-sm">
+                        <option>Semestre: 2024.1</option>
+                        <option>2025.2</option>
+                    </select>
+                    <select class="p-2 border rounded-lg text-sm">
+                        <option>Unidade: Principal</option>
+                        <option>Filial Norte</option>
+                    </select>
+                    <select class="p-2 border rounded-lg text-sm">
+                        <option>Modalidade: Todos</option>
+                        <option>Presencial</option>
+                        <option>EAD</option>
+                    </select>
+                </div>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-8">
+                    ${renderKpiCard('Taxa de Aprovação', formatPercent(data.academic.approvalRate), 'Meta: > 85%', data.academic.approvalRate > 85 ? 'text-green-500' : 'text-orange-500')}
+                    ${renderKpiCard('Taxa de Reprovação', formatPercent(data.academic.rejectionRate), 'Meta: < 10%', data.academic.rejectionRate < 10 ? 'text-green-500' : 'text-red-500')}
+                    ${renderKpiCard('Frequência Média', formatPercent(data.academic.averageFrequency), 'Base: Total de aulas', 'text-gray-900')}
+                    ${renderKpiCard('Tempo Médio de Conclusão', `${data.academic.averageCompletionTime.toFixed(1)} Anos`, 'Meta: 5.0 anos', data.academic.averageCompletionTime < 5.0 ? 'text-green-500' : 'text-orange-500')}
+                </div>
+
+                <!-- Visuais -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Gráfico de barras empilhadas – Aprovação x Reprovação x Trancamento por disciplina -->
+                    <div class="chart-container">
+                        <h3 class="text-lg font-semibold mb-3">Desempenho por Disciplina (%)</h3>
+                        <div class="mt-4 space-y-3">
+                            ${disciplineBars}
+                            <div class="flex justify-center text-xs mt-4 gap-4">
+                                <span class="flex items-center"><span class="w-3 h-3 bg-green-500 mr-1 rounded-full"></span>Aprovação</span>
+                                <span class="flex items-center"><span class="w-3 h-3 bg-red-500 mr-1 rounded-full"></span>Reprovação</span>
+                                <span class="flex items-center"><span class="w-3 h-3 bg-yellow-500 mr-1 rounded-full"></span>Trancamento</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Matrix – Médias por curso / disciplina / docente (Simplificado por curso/semestre) -->
+                    <div class="chart-container">
+                        <h3 class="text-lg font-semibold mb-3">Médias de Desempenho por Curso e Semestre</h3>
+                        <table class="w-full text-left table-auto">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Curso</th>
+                                    <th class="px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Semestre</th>
+                                    <th class="px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Média Geral</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${averageRows}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Linha do tempo – Evolução de desempenho (média por curso) -->
+                    <div class="lg:col-span-2 chart-container mt-6">
+                        <h3 class="text-lg font-semibold mb-3">Evolução de Desempenho (Média por Curso - Últimos 3 Semestres)</h3>
+                        <div class="h-48 flex items-center justify-between border-l border-b border-gray-200 p-2">
+                            <div class="flex flex-col items-center">
+                                <span class="w-4 h-4 bg-blue-500 rounded-full shadow-lg"></span><span class="w-4 h-4 bg-green-500 rounded-full shadow-lg mt-1"></span>
+                                <p class="text-xs mt-2">2023.1</p>
+                            </div>
+                            <div class="h-0.5 w-1/4 bg-gray-300"></div>
+                            <div class="flex flex-col items-center">
+                                <span class="w-4 h-4 bg-blue-500 rounded-full shadow-lg"></span><span class="w-4 h-4 bg-green-500 rounded-full shadow-lg mt-1"></span>
+                                <p class="text-xs mt-2">2025.2</p>
+                            </div>
+                            <div class="h-0.5 w-1/4 bg-gray-300"></div>
+                            <div class="flex flex-col items-center">
+                                <span class="w-4 h-4 bg-blue-500 rounded-full shadow-lg"></span><span class="w-4 h-4 bg-green-500 rounded-full shadow-lg mt-1"></span>
+                                <p class="text-xs mt-2">2024.1</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-2">Exemplo: Blue (Desafios e Oportunidades em Navegação Oncológica), Green (Pediatric Advanced Life Support)</p>
+                    </div>
+                </div>
+            `;
+        };
+
+        // Page 3: Corpo Docente
+        const renderCorpoDocente = (data) => {
+            // Chart: Titration (Bar Chart - Mock)
+            const totalFaculty = data.faculty.facultyTitration.reduce((sum, item) => sum + item.count, 0);
+            const titrationBars = data.faculty.facultyTitration.map(item => {
+                const percent = (item.count / totalFaculty) * 100;
+                return `
+                    <div class="mb-4">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-medium text-gray-700">${item.title}</span>
+                            <span class="text-sm font-medium text-gray-700">${item.count} (${percent.toFixed(1)}%)</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="h-3 rounded-full ${item.color}" style="width: ${percent.toFixed(1)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Table: Planned x Performed Hours
+            const hoursRows = data.faculty.facultyHours.map(item => {
+                let colorClass = 'text-green-500';
+                if (item.deviation > 0) colorClass = 'text-orange-500';
+                if (item.deviation < 0) colorClass = 'text-red-500';
+
+                return `
+                    <tr class="border-t">
+                        <td class="px-4 py-2 text-sm">${item.name}</td>
+                        <td class="px-4 py-2 text-sm">${item.planned}h</td>
+                        <td class="px-4 py-2 text-sm">${item.performed}h</td>
+                        <td class="px-4 py-2 text-sm font-semibold ${colorClass}">${item.deviation}h</td>
+                    </tr>
+                `;
+            }).join('');
+
+            return `
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Corpo Docente</h2>
+
+                <!-- Filtros -->
+                <div class="flex flex-wrap gap-4 mb-6 p-4 bg-white rounded-xl shadow-sm">
+                    <select class="p-2 border rounded-lg text-sm"><option>Curso: Todos</option></select>
+                    <select class="p-2 border rounded-lg text-sm"><option>Centro: Humanas</option><option>Exatas</option></select>
+                    <select class="p-2 border rounded-lg text-sm"><option>Regime: Integral</option><option>Horista</option></select>
+                </div>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-8">
+                    ${renderKpiCard('% de Mestres', formatPercent(data.faculty.mastersPercent), 'Base: Total de docentes')}
+                    ${renderKpiCard('% de Doutores', formatPercent(data.faculty.doctorsPercent), 'Meta: > 30%')}
+                    ${renderKpiCard('Carga Horária Ministrada', `${data.faculty.totalTaughtHours.toLocaleString('pt-BR')}h`, 'No semestre atual')}
+                    ${renderKpiCard('Relação Aluno/Docente', data.faculty.studentFacultyRatio.toFixed(1), 'Meta: < 25.0')}
+                </div>
+
+                <!-- Visuais -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Gráfico de barras – Titulação do corpo docente -->
+                    <div class="chart-container">
+                        <h3 class="text-lg font-semibold mb-3">Titulação do Corpo Docente</h3>
+                        <div class="mt-4">
+                            ${titrationBars}
+                        </div>
+                    </div>
+
+                    <!-- Tabela – Docentes com horas planejadas x realizadas -->
+                    <div class="chart-container">
+                        <h3 class="text-lg font-semibold mb-3">Horas Planejadas vs. Realizadas (Docentes Selecionados)</h3>
+                        <table class="w-full text-left table-auto">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Docente</th>
+                                    <th class="px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Planejado</th>
+                                    <th class="px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Realizado</th>
+                                    <th class="px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Desvio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${hoursRows}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Gráfico de dispersão – Notas x Docentes (para correlação) -->
+                    <div class="lg:col-span-2 chart-container mt-6">
+                        <h3 class="text-lg font-semibold mb-3">Notas Médias dos Alunos vs. Avaliação Docente (Correlação)</h3>
+                        <div class="h-48 flex items-center justify-center border-l border-b border-gray-200 relative">
+                            <!-- Scatter Plot Simulation -->
+                            <div class="absolute w-2 h-2 bg-blue-500 rounded-full" style="bottom: 20%; left: 70%;"></div>
+                            <div class="absolute w-2 h-2 bg-blue-500 rounded-full" style="bottom: 80%; left: 30%;"></div>
+                            <div class="absolute w-2 h-2 bg-green-500 rounded-full" style="bottom: 50%; left: 55%;"></div>
+                            <div class="absolute w-2 h-2 bg-red-500 rounded-full" style="bottom: 10%; left: 40%;"></div>
+                            <p class="text-xs text-gray-400 absolute bottom-0 left-1/2 transform -translate-x-1/2 mt-2">Avaliação Docente (Eixo X)</p>
+                            <p class="text-xs text-gray-400 absolute left-0 top-1/2 transform -translate-y-1/2 rotate-90 -translate-x-4">Média Alunos (Eixo Y)</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        // Page 4: Qualidade (CPA)
+        const renderQualidade = (data) => {
+            // Heatmap: CPA Results by Dimension (Mock)
+            const dimensions = data.quality.cpaResults;
+            const areas = ['Área A', 'Área B', 'Área C'];
+
+            const heatmapRows = dimensions.map(dim => {
+                const cells = areas.map(areaKey => {
+                    const grade = dim[areaKey.split(' ')[1].toLowerCase()];
+                    // Color scale (0-5, 5 being best)
+                    const intensity = Math.round(((grade - 3.5) / 1.5) * 100); // 3.5 is the minimum good score
+                    const bgColor = intensity >= 50 ? `bg-green-${Math.min(900, 400 + intensity)}` : `bg-red-${Math.min(900, 400 + (100 - intensity))}`;
+                    const textColor = intensity > 60 ? 'text-white' : 'text-gray-900';
+
+                    return `<td class="p-3 text-center heatmap-cell ${bgColor} ${textColor} text-sm font-semibold">${grade.toFixed(1)}</td>`;
+                }).join('');
+
+                return `
+                    <tr class="border-t">
+                        <td class="px-4 py-2 text-sm font-medium text-gray-700">${dim.dim}</td>
+                        ${cells}
+                    </tr>
+                `;
+            }).join('');
+
+            // Bar Chart: CC, CPC, ENADE by Course
+            const indicatorBars = data.quality.courseIndicators.map(item => `
+                <div class="mb-4">
+                    <p class="text-sm font-semibold text-gray-700 mb-1">${item.course}</p>
+                    <div class="space-y-1">
+                        <div class="flex items-center text-xs">
+                            <span class="w-16">CC (${item.cc})</span>
+                            <div class="w-full bg-blue-200 rounded-full h-2.5">
+                                <div class="h-2.5 rounded-full bg-blue-600" style="width: ${item.cc / 5 * 100}%"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center text-xs">
+                            <span class="w-16">CPC (${item.cpc.toFixed(1)})</span>
+                            <div class="w-full bg-green-200 rounded-full h-2.5">
+                                <div class="h-2.5 rounded-full bg-green-600" style="width: ${item.cpc / 5 * 100}%"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center text-xs">
+                            <span class="w-16">ENADE (${item.enade.toFixed(1)})</span>
+                            <div class="w-full bg-yellow-200 rounded-full h-2.5">
+                                <div class="h-2.5 rounded-full bg-yellow-600" style="width: ${item.enade / 5 * 100}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+
+            return `
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Qualidade (CPA)</h2>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-8">
+                    ${renderKpiCard('Nota de Infraestrutura (CPA)', data.quality.infraGrade.toFixed(1), 'Média Geral - 5.0 Máx', data.quality.infraGrade >= 4.0 ? 'text-green-500' : 'text-red-500')}
+                    ${renderKpiCard('Nota de Ensino (CPA)', data.quality.teachingGrade.toFixed(1), 'Média Geral - 5.0 Máx', data.quality.teachingGrade >= 4.0 ? 'text-green-500' : 'text-red-500')}
+                    ${renderKpiCard('Conceito de Curso ', data.quality.courseConcept, 'Média Geral - 5.0 Máx', data.quality.courseConcept >= 4 ? 'text-blue-600' : 'text-red-500')}
+                     </div>
+
+                <!-- Visuais -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Heatmap – Resultados da CPA por dimensão -->
+                    <div class="chart-container">
+                        <h3 class="text-lg font-semibold mb-3">Resultados da CPA por Dimensão (Média de Nota)</h3>
+                        <table class="w-full text-left table-auto border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Dimensão</th>
+                                    <th class="p-3 text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Área A</th>
+                                    <th class="p-3 text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Área B</th>
+                                    <th class="p-3 text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Área C</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${heatmapRows}
+                            </tbody>
+                        </table>
+                        <p class="text-xs text-gray-500 mt-3">Cores indicam a performance: Verde (Bom), Vermelho (Atenção).</p>
+                    </div>
+
+                    <!-- Gráfico de barras – CC, CPC, ENADE por curso -->
+                    <div class="chart-container">
+                        <h3 class="text-lg font-semibold mb-3">Indicadores por Curso</h3>
+                        <div class="mt-4 space-y-4">
+                            ${indicatorBars}
+                        </div>
+                    </div>
+
+                    <!-- Indicadores de variação – Comparação ano a ano -->
+                    <div class="lg:col-span-2 chart-container mt-6">
+                        
+                            </div>
+                            <div class="text-center text-green-600">
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        // Page 5: Financeiro
+        const renderFinanceiro = (data) => {
+            // Waterfall Chart (Mock)
+            const revenueBars = data.financial.revenueComposition.map((item, index) => {
+                const isFinal = index === data.financial.revenueComposition.length - 1;
+                const valueAbs = Math.abs(item.value);
+                const isPositive = item.value >= 0;
+                const height = (valueAbs / 7.5) * 100; // Normalize height (max is ~7.5)
+                const barClass = isFinal ? 'bg-blue-600' : (isPositive ? 'bg-green-500' : 'bg-red-500');
+
+                return `
+                    <div class="flex flex-col items-center justify-end h-40">
+                        <div class="text-xs mb-1 text-gray-700">${formatCurrency(item.value * 1000000)}</div>
+                        <div class="w-8 ${barClass} rounded-t-lg" style="height: ${height}%;"></div>
+                        <p class="text-xs mt-2 text-gray-600 text-center w-20">${item.item}</p>
+                    </div>
+                `;
+            }).join('');
+
+            // Bar Chart: Scholarships and Discounts by Course
+            const totalDiscount = data.financial.discountsByCourse.reduce((sum, item) => sum + item.discount, 0);
+            const discountBars = data.financial.discountsByCourse.map(item => {
+                const width = (item.discount / totalDiscount) * 100;
+                return `
+                    <div class="mb-2">
+                        <p class="text-sm text-gray-700">${item.course} (${formatCurrency(item.discount)})</p>
+                        <div class="w-full bg-yellow-100 rounded-full h-2.5">
+                            <div class="h-2.5 rounded-full bg-yellow-500" style="width: ${width.toFixed(0)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Line Chart: Default Evolution
+            const defaultLine = data.financial.defaultEvolution.map((item, index, arr) => {
+                const prevRate = index > 0 ? arr[index - 1].rate : null;
+                const change = prevRate ? item.rate - prevRate : 0;
+                const arrow = change > 0 ? 'text-red-500' : (change < 0 ? 'text-green-500' : 'text-gray-500');
+
+                return `
+                    <div class="flex flex-col items-center relative">
+                        <div class="w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-md"></div>
+                        <p class="text-xs mt-2 text-gray-600">${item.month}</p>
+                        <p class="text-xs font-semibold ${arrow}">${formatPercent(item.rate)}</p>
+                    </div>
+                `;
+            }).join('<div class="h-0.5 w-1/4 bg-gray-300"></div>');
+
+
+            return `
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Financeiro</h2>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-8">
+                    ${renderKpiCard('Receita Total (R$)', formatCurrency(data.financial.totalRevenue * 1000000), 'Acumulado no Período')}
+                    ${renderKpiCard('Inadimplência (%)', formatPercent(data.financial.defaultRate), 'Meta: < 6.5%', data.financial.defaultRate > 6.5 ? 'text-red-500' : 'text-green-500')}
+                    ${renderKpiCard('Descontos e Bolsas (R$)', formatCurrency(data.financial.discountsAndScholarships * 1000000), 'Total Concedido')}
+                    ${renderKpiCard('Custo por Aluno (R$)', formatCurrency(data.financial.costPerStudent), 'Base: Último Fechamento')}
+                </div>
+
+                <!-- Visuais -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                    <!-- Waterfall – Composição de receita (Mock) -->
+                    <div class="lg:col-span-1 chart-container flex flex-col items-center">
+                        <h3 class="text-lg font-semibold mb-3">Composição da Receita (R$ Milhões)</h3>
+                        <div class="flex justify-around items-end h-48 py-2 border-l border-b border-gray-200 w-full">
+                            ${revenueBars}
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-2">Simulação de Waterfall Chart</p>
+                    </div>
+
+                    <!-- Barras horizontais – Bolsas e descontos por curso -->
+                    <div class="lg:col-span-2 chart-container">
+                        <h3 class="text-lg font-semibold mb-3">Bolsas e Descontos por Curso (R$)</h3>
+                        <div class="space-y-4 mt-4">
+                            ${discountBars}
+                        </div>
+                    </div>
+
+                    <!-- Linha – Evolução da inadimplência -->
+                    <div class="lg:col-span-3 chart-container mt-6">
+                        <h3 class="text-lg font-semibold mb-3">Evolução Mensal da Inadimplência (%)</h3>
+                        <div class="h-32 flex items-center justify-between border-b border-gray-200 p-2">
+                            ${defaultLine}
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-2">Representação da Taxa de Inadimplência</p>
+                    </div>
+                </div>
+            `;
+        };
+
+        // Page 6: Infraestrutura
+        const renderInfraestrutura = (data) => {
+            // Gauge Chart (SLA Maintenance - Mock)
+            const slaPercent = data.infrastructure.maintenanceSLA;
+            const gaugeRotation = (slaPercent / 100) * 180 - 90; // Rotate from -90deg (0%) to 90deg (100%)
+            const slaColor = slaPercent >= 95 ? 'text-green-500' : 'text-orange-500';
+
+            // Gantt Chart (Mock for Room Schedule)
+            const hours = Array.from({ length: 15 }, (_, i) => i + 8); // 8h to 22h
+            const timeAxis = hours.map(h => `<div class="w-1/15 text-xs text-center">${h}h</div>`).join('');
+
+            const roomScheduleRows = data.infrastructure.roomSchedule.map(item => {
+                const startHour = 8;
+                const totalHours = 15;
+                const offset = (item.start - startHour) / totalHours * 100;
+                const duration = (item.end - item.start) / totalHours * 100;
+
+                return `
+                    <div class="flex items-center mb-2">
+                        <div class="w-1/5 text-sm font-medium text-gray-700 truncate pr-2">${item.room}</div>
+                        <div class="w-4/5 bg-gray-100 rounded-lg h-6 relative">
+                            <div class="absolute h-full rounded-lg bg-indigo-400 text-xs text-white flex items-center justify-center px-2"
+                                style="left: ${offset}%; width: ${duration}%;">
+                                ${item.course}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+
+            // Table: Maintenance Calls
+            const callRows = data.infrastructure.maintenanceCalls.map((item, index) => {
+                const bgColor = index === 0 ? 'bg-blue-100' : (index === 1 ? 'bg-green-100' : 'bg-red-100');
+                const textColor = index === 0 ? 'text-blue-700' : (index === 1 ? 'text-green-700' : 'text-red-700');
+                return `
+                    <tr class="border-t ${bgColor}">
+                        <td class="px-4 py-2 text-sm font-medium ${textColor}">${item.item}</td>
+                        <td class="px-4 py-2 text-sm font-bold ${textColor} text-right">${item.count}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            return `
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Infraestrutura</h2>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+                    ${renderKpiCard('Ocupação Média das Salas', formatPercent(data.infrastructure.averageRoomOccupancy), 'No horário de pico')}
+                    ${renderKpiCard('Taxa de Uso de Laboratórios', formatPercent(data.infrastructure.labUsageRate), 'Meta: > 90%', data.infrastructure.labUsageRate > 90 ? 'text-green-500' : 'text-red-500')}
+                    ${renderKpiCard('SLA de Manutenção', formatPercent(data.infrastructure.maintenanceSLA), 'Meta: > 95%', data.infrastructure.maintenanceSLA >= 95 ? 'text-green-500' : 'text-red-500')}
+                </div>
+
+                <!-- Visuais -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                    <!-- Gauge – SLA de manutenção (Mock) -->
+                    <div class="chart-container flex flex-col items-center justify-center lg:col-span-1">
+                        <h3 class="text-lg font-semibold mb-3">SLA de Manutenção (%)</h3>
+                        <div class="relative w-40 h-20 overflow-hidden mt-4">
+                            <div class="absolute inset-0 border-t-8 border-l-8 border-r-8 border-gray-200 rounded-t-full"></div>
+                            <div class="absolute inset-0 border-t-8 border-l-8 border-r-8 border-green-500 rounded-t-full" style="clip-path: polygon(0 100%, 100% 100%, 100% 50%, 0 50%);"></div>
+                            <div class="absolute w-2 h-2 rounded-full bg-gray-800 bottom-0 left-1/2 transform translate-x-1 rotate-90"
+                                style="transform-origin: 0 100%; transform: rotate(${gaugeRotation}deg);">
+                            </div>
+                            <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 text-2xl font-bold ${slaColor}">
+                                ${formatPercent(slaPercent)}
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-4">Simulação de Gauge Chart</p>
+                    </div>
+
+                    <!-- Gráfico de Gantt – Ocupação de salas (Agenda) -->
+                    <div class="chart-container lg:col-span-2">
+                        <h3 class="text-lg font-semibold mb-3">Ocupação de Salas (8h às 22h)</h3>
+                        <div class="flex justify-between w-4/5 ml-auto text-gray-400 font-medium mb-2">
+                            ${timeAxis}
+                        </div>
+                        <div class="space-y-4">
+                            ${roomScheduleRows}
+                        </div>
+                    </div>
+
+                    <!-- Tabela – Chamados abertos x resolvidos -->
+                    <div class="chart-container lg:col-span-3 mt-6">
+                        <h3 class="text-lg font-semibold mb-3">Chamados de Manutenção</h3>
+                        <table class="w-full text-left table-auto">
+                            <tbody>
+                                ${callRows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        };
+
+
+        // --- Main Logic for Page Switching ---
+
+        const pageRenderers = {
+            'visao-geral': renderVisaoGeral,
+            'gestao-academica': renderGestaoAcademica,
+            'corpo-docente': renderCorpoDocente,
+            'qualidade': renderQualidade,
+            'financeiro': renderFinanceiro,
+            'infraestrutura': renderInfraestrutura,
+        };
+
+        const dashboardContent = document.getElementById('dashboard-content');
+        const navButtons = document.querySelectorAll('.nav-button');
+
+        const changePage = (pageName) => {
+            // Update active button state
+            navButtons.forEach(button => {
+                button.classList.remove('active', 'bg-blue-600', 'text-white');
+                button.classList.add('text-gray-700', 'hover:bg-gray-100');
+                if (button.getAttribute('data-page') === pageName) {
+                    button.classList.add('active', 'bg-blue-600', 'text-white');
+                    button.classList.remove('text-gray-700', 'hover:bg-gray-100');
+                }
+            });
+
+            // Render content
+            if (pageRenderers[pageName]) {
+                dashboardContent.innerHTML = pageRenderers[pageName](FAKE_DATA);
+            } else {
+                dashboardContent.innerHTML = `<p class="text-center text-xl p-10 bg-white rounded-lg shadow-md">Página não encontrada: ${pageName}</p>`;
+            }
+        };
+
+        // Event Listeners for navigation buttons
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const page = button.getAttribute('data-page');
+                changePage(page);
+            });
+        });
+
+        // Initial load of the default page
+        window.onload = () => {
+            changePage('visao-geral');
+        };
+
+    </script>
+</body>
+</html>
